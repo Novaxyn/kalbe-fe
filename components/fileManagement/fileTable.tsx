@@ -41,6 +41,7 @@ type Report = {
     createdAt: string;
     predictionId?: string;
     reportPath?: string;
+    reportFileName?: string;
 };
 
 export default function DatasetReportTable() {
@@ -694,15 +695,15 @@ export default function DatasetReportTable() {
                                 </td>
 
                                 <td>
-                                    {item.predictionId ? (
-                                        <span
+                                    {item.reportPath ? (
+                                        <a
+                                            href={`${API}/${item.reportPath}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
                                             className={styles.link}
-                                            onClick={() =>
-                                                handleExport(item.predictionId)
-                                            }
                                         >
-                                            {item.predictionResult}
-                                        </span>
+                                            {item.reportFileName || item.reportPath.split("/").pop()}
+                                        </a>
                                     ) : (
                                         "-"
                                     )}

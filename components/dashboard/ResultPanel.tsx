@@ -31,6 +31,22 @@ export default function ResultPanel({
 
             /*
                 STEP 1
+                GENERATE REPORT FILE NAME
+            */
+
+            const now = new Date()
+
+            const formattedDate =
+                now.toISOString()
+                    .replace(/T/, "_")
+                    .replace(/:/g, "-")
+                    .split(".")[0]
+
+            const reportFileName =
+                `Report_${formattedDate}.pdf`
+
+            /*
+                STEP 2
                 CAPTURE HTML
             */
 
@@ -68,7 +84,7 @@ export default function ResultPanel({
                 canvas.toDataURL("image/png")
 
             /*
-                STEP 2
+                STEP 3
                 GENERATE PDF
             */
 
@@ -93,6 +109,14 @@ export default function ResultPanel({
                 pdfWidth,
                 pdfHeight
             )
+
+            /*
+                STEP 4
+                EXTRA PAGE
+            */
+
+            const overallResult =
+                predictionResult.overallResult || []
 
             if (pdfHeight > pdf.internal.pageSize.getHeight()) {
 
@@ -140,7 +164,7 @@ export default function ResultPanel({
             }
 
             /*
-                STEP 3
+                STEP 5
                 GENERATE PDF BLOB
             */
 
@@ -148,14 +172,14 @@ export default function ResultPanel({
                 pdf.output("blob")
 
             /*
-                STEP 4
+                STEP 6
                 AUTO DOWNLOAD
             */
 
-            pdf.save("prediction-report.pdf")
+            pdf.save(reportFileName)
 
             /*
-                STEP 5
+                STEP 7
                 UPLOAD PDF TO BACKEND
             */
 
@@ -168,7 +192,7 @@ export default function ResultPanel({
             formData.append(
                 "report",
                 pdfBlob,
-                "prediction-report.pdf"
+                reportFileName
             )
 
             formData.append(
@@ -278,9 +302,8 @@ export default function ResultPanel({
         RESULT STATE
     */
 
-    // Change eto overalLResults
     const overallResult =
-    predictionResult.overallResult || []
+        predictionResult.overallResult || []
 
     const graphUrl =
         `${process.env.NEXT_PUBLIC_FLASK_API}${predictionResult.overallPlot}`
@@ -307,69 +330,69 @@ export default function ResultPanel({
 
             {/* RESULT TABLE */}
 
-                <table className="w-full mt-6 border border-collapse">
+            <table className="w-full mt-6 border border-collapse">
 
-                    <thead>
+                <thead>
 
-                        <tr className="bg-green-700 text-white">
+                    <tr className="bg-green-700 text-white">
 
-                            <th className="border p-2">
-                                Time Point
-                            </th>
+                        <th className="border p-2">
+                            Time Point
+                        </th>
 
-                            <th className="border p-2">
-                                Predicted (%)
-                            </th>
+                        <th className="border p-2">
+                            Predicted (%)
+                        </th>
 
-                            <th className="border p-2">
-                                SD
-                            </th>
+                        <th className="border p-2">
+                            SD
+                        </th>
 
-                            <th className="border p-2">
-                                Status
-                            </th>
+                        <th className="border p-2">
+                            Status
+                        </th>
 
-                        </tr>
+                    </tr>
 
-                    </thead>
+                </thead>
 
-                    <tbody>{overallResult.map((item: any, index: number) => (
+                <tbody>{overallResult.map((item: any, index: number) => (
 
-                            <tr key={index}>
+                    <tr key={index}>
 
-                                <td className="border p-2 text-center">
-                                    {item.time_point}
-                                </td>
+                        <td className="border p-2 text-center">
+                            {item.time_point}
+                        </td>
 
-                                <td className="border p-2 text-center">
-                                    {item.predicted_dissolution_pct}
-                                </td>
+                        <td className="border p-2 text-center">
+                            {item.predicted_dissolution_pct}
+                        </td>
 
-                                <td className="border p-2 text-center">
-                                    {item.predicted_sd}
-                                </td>
+                        <td className="border p-2 text-center">
+                            {item.predicted_sd}
+                        </td>
 
-                                <td className="border p-2 text-center">
+                        <td className="border p-2 text-center">
 
-                                    <span
-                                        className={
-                                            item.ok_nok === "OK"
-                                                ? "text-green-700 font-semibold"
-                                                : "text-red-600 font-semibold"
-                                        }
-                                    >
-                                        {item.ok_nok}
-                                    </span>
+                            <span
+                                className={
+                                    item.ok_nok === "OK"
+                                        ? "text-green-700 font-semibold"
+                                        : "text-red-600 font-semibold"
+                                }
+                            >
+                                {item.ok_nok}
+                            </span>
 
-                                </td>
+                        </td>
 
-                            </tr>
+                    </tr>
 
-                        ))}
+                ))}
 
-                    </tbody>
+                </tbody>
 
-                </table>
+            </table>
 
             {/* DOWNLOAD BUTTON */}
 
